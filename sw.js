@@ -1,11 +1,20 @@
-// 手元の写しをすぐ出し、新しい版は裏で取っておいて次に開いた時に使う
-const C='eiga-2',F=['./','manifest.webmanifest','icon-180.png?2','icon-192.png?2','icon-512.png?2'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('eiga-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+// アプリから開いた時(./?a)は手元の写しをすぐ出し、新しい版は裏で取っておく。ブラウザーで開いた時は新しい版を優先する
+const C='eiga-3',P='./';
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.add(new Request(P,{cache:'reload'}))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  const old=(await caches.keys()).filter(x=>x.startsWith('eiga-')&&x!==C);
+  await Promise.all(old.map(x=>caches.delete(x)));await self.clients.claim();
+  // 古い版の画面が開いていたら、一度だけ新しい版に差し替える
+  if(old.length)for(const w of await self.clients.matchAll({type:'window'}))w.navigate(w.url).catch(()=>{});
+})()));
 self.addEventListener('fetch',e=>{
-  const q=e.request,u=new URL(q.url);
-  if(q.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('data.json'))return;
-  const k=q.mode==='navigate'?'./':q;
-  e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(k),net=fetch(q.mode==='navigate'?new Request('./',{cache:'no-cache'}):q).then(r=>{if(r.ok&&!r.redirected)c.put(k,r.clone());return r});
-    if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net}));
+  const q=e.request,u=new URL(q.url);if(q.mode!=='navigate'||u.origin!==location.origin)return;
+  e.respondWith((async()=>{
+    const c=await caches.open(C),hit=await c.match(P);
+    const net=fetch(new Request(P,{cache:'no-cache'})).then(async r=>{if(r.ok&&!r.redirected)await c.put(P,r.clone());return r});
+    if(!hit)return net;
+    e.waitUntil(net.catch(()=>{}));
+    if(u.searchParams.has('a'))return hit;
+    return Promise.race([net.then(r=>r.ok?r:hit).catch(()=>hit),new Promise(r=>setTimeout(r,2000,hit))]);
+  })());
 });
