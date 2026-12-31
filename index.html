@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>映画ランキング</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="映画"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#16171a" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png?2"><link rel="icon" href="icon-192.png?2">
+<meta name="format-detection" content="telephone=no">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16171a);--ink:light-dark(#17181c,#f1f1ee);--sub:light-dark(#5c626b,#a4a9b1);--line:light-dark(#dfe6ee,#2c3037);--pen:light-dark(#cf1f2b,#ff7a73);--margin:light-dark(#f3b9bd,#5b2b2f);--field:light-dark(#f2f5f8,#23262b)}
+.c0{background:#ffa18e!important;color:#17181c!important}.c1{background:#fffca2!important;color:#17181c!important}.c2{background:#b7e795!important;color:#17181c!important}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+input,textarea{background:none;border:0;border-radius:0;padding:0;margin:0;width:100%;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus{outline:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.w{max-width:760px;margin-inline:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header .w{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 16px 8px}
+h1{font-size:18px;line-height:1.3;margin:0;white-space:nowrap}
+#sum{font-size:11px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<header><div class="w"><h1 id="h1">ランキング</h1><span id="sum" role="status"></span></div></header>
+<style>
+main{padding-bottom:96px;min-height:70vh}
+#find{padding:0 16px 8px}
+#q{height:48px;border-bottom:1px solid var(--sub);font-size:17px;padding-right:52px}
+#q::placeholder,form ::placeholder{color:var(--sub);opacity:1}
+#q::-webkit-search-cancel-button{display:none}
+#qw{position:relative}#qx{position:absolute;right:0;top:0;width:52px;height:48px;font-size:14px;color:var(--sub);text-align:end}
+.tags{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 4px}
+.tag{min-height:44px;padding:8px 15px;border-radius:22px;background:var(--field);font-size:16px;line-height:1.4;text-align:start;overflow-wrap:anywhere}
+.tag:active{background:var(--line)}
+.tag.on{background:var(--ink);color:var(--bg)}
+.tag.line{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+#cats{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin:8px -16px 0;padding-inline:16px;position:sticky;top:0;z-index:2;background:var(--bg)}
+#cats button{flex:none;height:48px;font-size:16px;color:var(--sub)}
+#cats [aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px var(--ink)}
+h3{margin:18px 0 0;font-size:14px;line-height:1.4;font-weight:600;color:var(--sub)}
+#list{position:relative}
+#list:not(:empty)::before{content:"";position:absolute;inset-block:0;left:36px;width:1px;background:var(--margin);z-index:1}
+h2{margin:0;padding:12px 16px 4px 46px;font-size:12px;line-height:1.4;font-weight:600;color:var(--sub);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;width:100%;min-height:26px;align-items:center;text-align:start;padding:0}
+.row:active,li.open{background:var(--field)}
+.r{font-size:10px;color:var(--sub);text-align:center;font-variant-numeric:tabular-nums}
+.t{padding-left:10px;font-size:11px;line-height:1.4;font-weight:500;overflow-wrap:anywhere}
+.s.c0{font-weight:700}.open .t{font-weight:700;font-size:15px}.open .row{min-height:40px}
+.t{padding-block:3px;padding-right:10px}
+.s{align-self:stretch;display:grid;place-items:center;width:52px;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.info{padding:0 16px 12px 46px}
+.info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:0;align-items:baseline}
+.info dt{font-size:14px;color:var(--sub)}.info dd{margin:0;display:flex;flex-wrap:wrap;gap:0 16px;font-size:16px}
+.info dd button{min-height:44px;text-align:start;text-decoration:underline;text-decoration-color:var(--sub);text-decoration-thickness:1px;text-underline-offset:5px}
+.info dd span{min-height:36px;line-height:36px}
+.ord{display:flex;gap:18px;padding-top:6px}.ord button{min-height:44px;font-size:13px;color:var(--sub)}.ord [aria-pressed=true]{color:var(--ink);font-weight:700}
+.jump{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:sticky;top:48px;z-index:1;background:var(--bg);margin-inline:-6px}.jump button{height:44px;font-size:14px;color:var(--sub)}
+.kg{scroll-margin-top:92px}.kg h3{margin:10px 0 4px;color:var(--ink)}
+.board{display:grid;gap:3px;margin-top:4px}
+.pn{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center;min-height:36px;padding:4px 10px 4px 12px;border-radius:7px;text-align:start;background:var(--field)}
+.pt{font-size:14px;line-height:1.35;overflow-wrap:anywhere}.pc{font-size:11px;color:var(--sub)}.ps{font-size:14px;font-weight:600;text-align:end;font-variant-numeric:tabular-nums}
+.p0{background:light-dark(#ffe3dd,#4a2b27)}.p1{background:light-dark(#fffbd0,#43411f)}.p2{background:light-dark(#e6f6da,#2b3d20)}
+.note{margin:8px 0 0;font-size:16px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.act{display:flex;gap:8px;margin-top:12px}.act button{min-height:44px;padding:0 20px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font-size:15px}
+.new .row{animation:f 1.8s}@keyframes f{0%,50%{background:var(--field)}}
+#msg{padding:48px 24px;text-align:center;color:var(--sub);margin:0}
+#foot{display:flex;justify-content:center;gap:8px;padding:28px 16px}#foot button{min-height:44px;padding:0 14px;font-size:14px;color:var(--sub)}
+#tabs{position:fixed;z-index:4;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs .w{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px;align-items:center;gap:6px;height:64px;padding:0 12px}
+#tabs button{height:48px;color:var(--sub);white-space:nowrap}
+#tabs [data-t=rank]{font-size:20px;font-weight:700;text-align:start;padding-left:8px}
+#tabs [data-t=find]{font-size:14px}
+#tabs [aria-pressed=true]{color:var(--ink)}#tabs [data-t=find][aria-pressed=true]{font-weight:700}
+#tabs #add{height:44px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px}
+#toast{position:fixed;z-index:5;inset:auto 16px 80px;max-width:420px;margin-inline:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 6px 4px 16px;display:flex;align-items:center;justify-content:space-between;min-height:50px}
+#toast span{overflow-wrap:anywhere}
+#toast button{flex:none;min-height:44px;padding:0 12px;font-weight:700}
+</style>
+<main class="w"><div id="find" hidden>
+<div id="qw"><input id="q" type="search" enterkeyhint="search" placeholder="題名・人名・メモ" aria-label="検索" autocomplete="off" autocorrect="off" spellcheck="false"><button id="qx" hidden>消去</button></div>
+<div class="tags" id="sel" hidden></div><div class="tags" id="quick"></div><div id="cats" role="group" aria-label="種類"></div><div id="cloud"></div></div>
+<div id="list"></div><p id="msg" role="status" hidden></p><div id="foot" hidden><button id="copy">書き出し</button><button id="load">読み込み</button></div></main>
+<nav id="tabs" aria-label="画面"><div class="w"><button data-t="rank">ランキング</button><button data-t="find">検索</button><button id="add">追加</button></div></nav>
+<style>#imp{height:auto;max-height:90%;padding:18px}#imp textarea{height:180px;background:var(--field);border-radius:10px;padding:12px;font-size:16px;margin:12px 0}#imp div{display:flex;gap:8px;justify-content:flex-end}#imp button{min-height:48px;padding:0 20px;border-radius:12px;background:var(--field)}#imp #doimp{background:var(--ink);color:var(--bg);font-weight:600}</style>
+<dialog id="imp" aria-label="読み込み"><b>読み込み</b><textarea id="ta" placeholder="ここに貼り付け" aria-label="貼り付け欄"></textarea><div><button id="noimp">閉じる</button><button id="doimp">実行</button></div></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">元に戻す</button></div>
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:620px;height:calc(100% - 28px);max-height:none;background:var(--bg);color:var(--ink);border-radius:16px 16px 0 0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+dialog::backdrop{background:#0007}
+dialog[open]{animation:up .16s ease-out}@keyframes up{from{transform:translateY(32px)}}
+@media(min-width:680px){dialog{margin:auto;height:auto;max-height:92%;border-radius:16px}}
+#bar{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:52px;border-bottom:1px solid var(--line);padding:0 6px}
+#bar button{height:44px;padding:0 12px;font-size:16px}
+#close{justify-self:start;font-weight:600}#state{font-size:14px;color:var(--sub)}#back{justify-self:end}
+form{padding:14px 18px 36px}
+dialog{scroll-padding:64px 0 24px}
+#title{font-size:22px;font-weight:700;line-height:1.35;resize:none;overflow:hidden;display:block}
+#pts{display:grid;grid-template-columns:48px 48px minmax(0,1fr) 48px 48px;gap:6px;align-items:center;margin-top:8px}
+#pts button{height:48px;border-radius:10px;background:var(--field);font-size:16px;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+#pts button:active{background:var(--line)}
+#score{height:56px;border-radius:10px;text-align:center;font-size:36px;font-weight:600;font-variant-numeric:tabular-nums}
+#score::placeholder{font-size:18px;font-weight:400}
+#dup{margin:6px 0 0;font-size:15px}
+#pos{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:12px;margin:4px 0 0;font-size:14px;line-height:24px;height:24px;color:var(--sub);white-space:nowrap}#pos span{overflow:hidden;text-overflow:ellipsis}#pos span:first-child{color:var(--ink);font-weight:600}
+.bad{color:var(--pen)!important}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -18px 0;padding-inline:18px}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;height:44px;padding:0 14px;border-radius:22px;background:var(--field);font-size:15px}
+#memo{display:block;min-height:160px;margin-top:6px;font-size:17px;line-height:32px;resize:none;overflow:hidden;background:linear-gradient(transparent 31px,var(--line) 31px) 0 0/100% 32px}
+.f{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;border-bottom:1px solid var(--line);min-height:50px}
+.f:first-child{margin-top:18px}
+.f>span{font-size:15px;line-height:49px;color:var(--sub)}.f input{height:49px;font-size:16px;text-align:start}
+.f button{height:44px;padding:0 6px 0 14px;font-size:15px}
+#watched{min-width:0;text-align:start}#watched::-webkit-date-and-time-value{text-align:start;margin:0}
+.f.g{grid-template-columns:76px minmax(0,1fr);align-items:start}#gset{gap:6px;padding:8px 0}#gset .tag{min-height:40px;padding:6px 12px;font-size:14px}
+#gset .tag:disabled{opacity:.45}
+#del{display:block;margin:24px auto 0;min-height:48px;padding:0 24px;color:var(--pen)}
+</style>
+<dialog id="dlg" aria-label="映画"><div id="bar"><button id="close" type="button">閉じる</button><span id="state" role="status"></span><button id="back" type="button" hidden>戻す</button></div>
+<form id="f" novalidate autocomplete="off">
+<textarea id="title" rows="1" maxlength="200" placeholder="題名" aria-label="題名" enterkeyhint="done"></textarea>
+<div id="pts"><button type="button" data-d="-1" aria-label="1点下げる">−1</button><button type="button" data-d="-0.1" aria-label="0.1点下げる">−0.1</button><input id="score" inputmode="decimal" aria-label="点数" placeholder="未採点" maxlength="5"><button type="button" data-d="0.1" aria-label="0.1点上げる">+0.1</button><button type="button" data-d="1" aria-label="1点上げる">+1</button></div>
+<p id="pos"></p><p id="dup" class="bad" role="status" hidden></p>
+<div id="chips" aria-label="メモの見出し"></div>
+<textarea id="memo" maxlength="8000" placeholder="メモ" aria-label="メモ"></textarea>
+<div><div class="f"><span>監督</span><input id="director" list="dirs" maxlength="200" aria-label="監督"><button type="button" id="go-director" data-go="director" hidden></button></div>
+<div class="f"><span>主演</span><input id="cast0" list="acts" maxlength="80" aria-label="主演 1人目"><button type="button" id="go-cast0" data-go="cast0" hidden></button></div>
+<div class="f"><span></span><input id="cast1" list="acts" maxlength="80" aria-label="主演 2人目"><button type="button" id="go-cast1" data-go="cast1" hidden></button></div>
+<div class="f"><span></span><input id="cast2" list="acts" maxlength="80" aria-label="主演 3人目"><button type="button" id="go-cast2" data-go="cast2" hidden></button></div>
+<div class="f g"><span>種類</span><input id="genres" type="hidden"><div class="tags" id="gset" role="group" aria-label="ジャンル 3つまで"></div></div>
+<label class="f"><span>制作年</span><input id="year" inputmode="numeric" maxlength="4"></label>
+<div class="f"><span>鑑賞日</span><input id="watched" type="date" aria-label="鑑賞日"><button type="button" id="today">今日</button></div></div>
+<datalist id="dirs"></datalist><datalist id="acts"></datalist>
+<button type="button" id="del">削除</button>
+</form></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const BANDS=[[93,'最高峰　93以上'],[90,'傑作　90–92.9'],[86,'86–89.9'],[0,'86未満']];
+const GENRES=['アクション','SF','ドラマ','コメディ','サスペンス','犯罪','ミステリー','ホラー','恋愛','冒険','戦争','歴史','伝記','時代劇','ファンタジー','ヒーロー','怪獣','災害','青春','家族','音楽','スポーツ','スパイ','西部劇','アニメ'];
+const CHIPS=['演出','画','音楽','脚本','芝居','編集','美術'];
+const F=['title','score','memo','director','cast0','cast1','cast2','year','watched','genres'];
+const str=v=>v==null?'':String(v),num=v=>typeof v==='number'&&isFinite(v)?v:null,half=s=>str(s).normalize('NFKC').trim();
+const key=s=>half(s).toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・･.\-=‐–:：!！]/g,'');
+const PRE=/^(デ|デル|サン|フォン|ファン|ヴァン|ル|ラ|ボナム|G|ヘンケル)$/;
+const sei=s=>{const a=s.split('・');if(a.length<2)return s;let i=a.length-1;if(/^Jr/.test(a[i])&&i>1)i--;while(i>1&&PRE.test(a[i-1]))i--;return a.slice(i).join('・')};
+const fmt=n=>Number.isInteger(n)?String(n):n.toFixed(1),r1=n=>Math.round(n*10)/10;
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const point=s=>{s=half(s).replace(',','.');if(!s)return null;const n=Number(s);return isFinite(n)&&n>=0&&n<=100?r1(n):NaN};
+const tone=s=>s==null||band(s)>2?'':' c'+band(s);
+const band=s=>BANDS.findIndex(b=>s>=b[0]);
+
+/* 保存 : 端末の中だけ。二重に持つ(localStorage と IndexedDB) */
+let ready=false,base=new Map(),gone_={},all=[];
+const idb=(m,f)=>new Promise((ok,no)=>{const q=indexedDB.open('eiga',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('s',m),x=f(t.objectStore('s'));t.oncomplete=()=>{ok(x&&x.result);q.result.close()};t.onerror=t.onabort=()=>no(t.error)}});
+const pack=()=>({v:1,films:Object.fromEntries(base),gone:gone_});
+function persist(){const d=pack(),a=LS.set('eiga',d);idb('readwrite',s=>s.put(d,'d')).catch(()=>{if(!a)toast('保存不可')})}
+function adopt(d){let ch=false;if(!d||typeof d.films!=='object'||!d.films)return ch;
+  for(const id in d.gone||{})if((d.gone[id]||0)>(gone_[id]||0)){gone_[id]=d.gone[id];if(base.has(id)&&(base.get(id).u||0)<=d.gone[id]){base.delete(id);ch=true}}
+  for(const id in d.films){const x=d.films[id];if(!x||typeof x.title!=='string')continue;const u=x.u||0,o=base.get(id);if((gone_[id]||0)>=u&&gone_[id])continue;if(!o||u>(o.u||0)){base.set(id,x);ch=true}}return ch}
+function rebuild(){
+  all=[...base].map(([id,x])=>({id,title:str(x.title)||'題名なし',score:num(x.score),director:str(x.director),cast:Array.isArray(x.cast)?x.cast.map(str).filter(Boolean).slice(0,3):[],year:num(x.year),genres:Array.isArray(x.genres)?x.genres.map(str).filter(Boolean).slice(0,3):[],watched:/^\d{4}-\d\d-\d\d$/.test(x.watched)?x.watched:'',memo:str(x.comment),added:num(x.added)??0,raw:x}));
+}
+function put(id,op,data){const u=Date.now();if(op==='delete'){base.delete(id);gone_[id]=u}else{delete gone_[id];base.set(id,{...(op==='set'?{}:base.get(id)),...data,u})}persist();rebuild();show()}
+const db=1;
+function show(){
+  $('state').textContent=bad()||(isNew&&!made?'':'保存済み');$('state').classList.toggle('bad',!!bad());
+  const s=all.filter(m=>m.score!=null);$('sum').textContent=!ready?'':all.length+'本'+(s.length?' · '+(s.reduce((a,m)=>a+m.score,0)/s.length).toFixed(1):'');
+}
+
+/* 一覧と検索 */
+let tab='rank',fresh=null,dirty=false,sel=[],more=false,cat='gen',shut=null;const Y={};
+const byScore=(a,b)=>(b.score??-1)-(a.score??-1)||a.added-b.added;
+const byDate=(a,b)=>(b.watched||'').localeCompare(a.watched||'')||b.added-a.added;
+const CATS=[['gen','ジャンル'],['dir','監督'],['act','俳優'],['band','点数'],['dec','年代'],['mon','鑑賞日']],QUICK=[['memo','メモあり'],['todo','未採点']];
+const dirs=m=>m.director.split('、').map(x=>x.trim()).filter(Boolean);
+const of={gen:m=>m.genres,dir:dirs,act:m=>m.cast,band:m=>m.score==null?[]:[String(band(m.score))],dec:m=>m.year?[String(Math.floor(m.year/10)*10)]:[],mon:m=>m.watched?[m.watched.slice(0,7)]:[]};
+const label=(k,v)=>k==='band'?BANDS[v][1]:k==='dec'?v+'年代':k==='mon'?+v.slice(0,4)+'年'+ +v.slice(5)+'月':k==='q'?QUICK.find(x=>x[0]===v)[1]:v;
+const hit=(m,[k,v])=>k==='q'?v==='memo'?!!m.memo:m.score==null:of[k](m).some(x=>key(x)===key(v));
+const tagBtn=(k,v,c)=>{const b=el('button','tag'+(c||(k==='band'?tone(BANDS[v][0]):'')),label(k,v));b.dataset.k=k;b.dataset.v=v;return b};
+function tagsOf(k,films){const n=new Map();films.forEach(m=>of[k](m).forEach(v=>n.set(v,(n.get(v)||0)+1)));sel.forEach(([a,v])=>a===k&&n.delete(v));return n}
+const YOMI={SF:'えすえふ',犯罪:'はんざい',恋愛:'れんあい',冒険:'ぼうけん',戦争:'せんそう',歴史:'れきし',伝記:'でんき',時代劇:'じだいげき',怪獣:'かいじゅう',災害:'さいがい',青春:'せいしゅん',家族:'かぞく',音楽:'おんがく',西部劇:'せいぶげき',三浦透子:'みうらとうこ',三船敏郎:'みふねとしろう',井川比佐志:'いがわひさし',京マチ子:'きょうまちこ',仲代達矢:'なかだいたつや',冨家ノリマサ:'ふけのりまさ',劇団ひとり:'げきだんひとり',司葉子:'つかさようこ',吉沢亮:'よしざわりょう',坂本龍一:'さかもとりゅういち',大島渚:'おおしまなぎさ',大泉洋:'おおいずみよう',安田淳一:'やすだじゅんいち',寺尾聰:'てらおあきら',山口馬木也:'やまぐちまきや',山崎貴:'やまざきたかし',山田裕貴:'やまだゆうき',岡田将生:'おかだまさき',庵野秀明:'あんのひであき',志村喬:'しむらたかし',日守新一:'ひもりしんいち',李相日:'りさんいる',松村達雄:'まつむらたつお',柳楽優弥:'やぎらゆうや',根津甚八:'ねづじんぱち',森雅之:'もりまさゆき',樋口真嗣:'ひぐちしんじ',横浜流星:'よこはまりゅうせい',沙倉ゆうの:'さくらゆうの',浜辺美波:'はまべみなみ',渡辺謙:'わたなべけん',濱口竜介:'はまぐちりゅうすけ',石原さとみ:'いしはらさとみ',神木隆之介:'かみきりゅうのすけ',稲葉義男:'いなばよしお',竹野内豊:'たけのうちゆたか',菊地凛子:'きくちりんこ',西島秀俊:'にしじまひでとし',金子信雄:'かねこのぶお',長谷川博己:'はせがわひろき',門脇麦:'かどわきむぎ',香川京子:'かがわきょうこ',高倉健:'たかくらけん',黒澤明:'くろさわあきら'};
+const ALPHA={a:'えー',b:'びー',c:'しー',d:'でぃー',e:'いー',f:'えふ',g:'じー',h:'えいち',i:'あい',j:'じぇい',k:'けー',l:'える',m:'えむ',n:'えぬ',o:'おー',p:'ぴー',q:'きゅー',r:'あーる',s:'えす',t:'てぃー',u:'ゆー',v:'ぶい',w:'だぶりゅー',x:'えっくす',y:'わい',z:'ぜっと'};
+const yomi=v=>key((YOMI[v]||half(v)).replace(/^([A-Za-z])(?=[・.])/,c=>ALPHA[c.toLowerCase()]));
+const coll=new Intl.Collator('ja'),names=(a,b)=>coll.compare(yomi(a),yomi(b));
+const kana=v=>{const c=yomi(v)[0]||'',R=[['ア','ぁ-おゔ'],['カ','か-ご'],['サ','さ-ぞ'],['タ','た-ど'],['ナ','な-の'],['ハ','は-ぽ'],['マ','ま-も'],['ヤ','ゃ-よ'],['ラ','ら-ろ'],['ワ','ゎ-ん']];return(R.find(x=>new RegExp('['+x[1]+']').test(c))||['他'])[0]};
+function group(t,a,k){const d=el('div');if(t)d.append(el('h3','',t));const w=el('div','tags');w.append(...a.map(v=>tagBtn(k,v)));d.append(w);return d}
+let ord='kana';
+function cloud(films){
+  const n=tagsOf(cat,films),a=[...n.keys()];if(!a.length)return[];
+  if(cat==='band')return[group('',a.sort((x,y)=>x-y),cat)];
+  if(cat==='dec'||cat==='mon')return[board(a.sort().reverse(),films,n)];
+  const avg=new Map(a.map(v=>[v,mean(films.filter(m=>hit(m,[cat,v])))])),out=[],bar=el('div','ord');
+  bar.append(...[['kana','五十音'],['avg','平均点'],['n','本数']].map(([o,t])=>{const b=el('button','',t);b.dataset.o=o;b.setAttribute('aria-pressed',o===ord);return b}));out.push(bar);
+  if(ord!=='kana')return out.concat(board(a.sort((x,y)=>ord==='avg'?(avg.get(y)??-1)-(avg.get(x)??-1)||n.get(y)-n.get(x)||names(x,y):n.get(y)-n.get(x)||(avg.get(y)??-1)-(avg.get(x)??-1)||names(x,y)),films,n));
+  a.sort(names);if(cat==='gen')return out.concat(board(a,films,n));
+  const g=new Map();a.forEach(v=>{const h=kana(v);g.has(h)?g.get(h).push(v):g.set(h,[v])});
+  if(g.size>3){const j=el('div','jump');j.append(...[...g.keys()].map(h=>{const b=el('button','',h);b.dataset.j=h;return b}));out.push(j)}
+  g.forEach((x,h)=>{const d=el('div');d.id='k-'+h;d.className='kg';d.append(el('h3','',h),board(x,films,n));out.push(d)});return out}
+const mean=a=>{const s=a.filter(m=>m.score!=null);return s.length?r1(s.reduce((x,m)=>x+m.score,0)/s.length):null};
+function board(a,films,n,k=cat){const w=el('div','board');w.append(...a.map(v=>{const x=mean(films.filter(m=>hit(m,[k,v]))),b=el('button','pn'+(x==null?'':' p'+band(x)));b.dataset.k=k;b.dataset.v=v;b.append(el('span','pt',label(k,v)),el('span','pc',n.get(v)+'本'),el('span','ps',x==null?'':fmt(x)));return b}));return w}
+function info(m){
+  const d=el('div','info'),l=el('dl'),line=(t,...x)=>{const q=el('dd');q.append(...x);l.append(el('dt','',t),q)},nm=(k,v)=>{const b=el('button','',v);b.dataset.k=k;b.dataset.v=v;return b};
+  if(m.director)line('監督',...dirs(m).map(v=>nm('dir',v)));
+  if(m.cast.length)line('主演',...m.cast.map(v=>nm('act',v)));
+  if(m.genres.length)line('種類',...m.genres.map(v=>nm('gen',v)));
+  if(m.year)line('制作',el('span','',m.year+'年'));
+  if(m.watched)line('鑑賞',el('span','',m.watched.split('-').map(Number).join('/')));
+  if(l.childElementCount)d.append(l);if(m.memo)d.append(el('p','note',m.memo));
+  const a=el('div','act');for(const [t,x] of [['メモ','memo'],['編集','edit']]){const b=el('button','',t);b.dataset.x=x;a.append(b)}d.append(a);return d}
+function row(m,rank){
+  const li=el('li',(m.id===fresh?'new ':'')+(m.id===shut?'open':'')),b=el('button','row');li.dataset.id=m.id;b.setAttribute('aria-expanded',m.id===shut);
+  b.append(el('span','r',rank??''),el('span','t',m.title),el('span','s'+tone(m.score),m.score==null?'':fmt(m.score)));li.append(b);if(m.id===shut)li.append(info(m));return li}
+function sec(title,items,ranks){const s=el('section');if(title)s.append(el('h2','',title));const o=el('ol');o.append(...items.map(m=>row(m,ranks.get(m.id))));s.append(o);return s}
+function draw(){
+  dirty=false;show();const F_=tab==='find',q=F_?key($('q').value):'';
+  document.querySelectorAll('#tabs [data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
+  $('h1').textContent=F_?'検索':'ランキング';$('find').hidden=!F_;
+  if(!ready)return;
+  const sc=all.filter(m=>m.score!=null).sort(byScore),ranks=new Map();
+  sc.forEach((m,i)=>ranks.set(m.id,i&&sc[i-1].score===m.score?ranks.get(sc[i-1].id):i+1));
+  const out=[];let none='';
+  if(!F_){if(sc.length)out.push(sec('',sc,ranks));else none='映画なし'}
+  else{
+    let L=all.filter(m=>sel.every(t=>hit(m,t)));const pick=!q&&(!sel.length||more);
+    $('qx').hidden=!$('q').value;$('qw').hidden=sel.length>0&&!more;
+    $('sel').hidden=!sel.length;$('sel').replaceChildren(...sel.map(([k,v])=>{const b=tagBtn(k,v,' on');b.append(' ×');b.dataset.off=1;b.setAttribute('aria-label',label(k,v)+' を外す');return b}));
+    if(sel.length&&L.length>1){const b=el('button','tag line',more?'結果':'絞り込み');b.dataset.more=1;$('sel').append(b)}
+    const Q=pick?QUICK.filter(([v])=>!sel.some(t=>t[0]==='q'&&t[1]===v)&&(n=>n&&(!sel.length||n<L.length))(L.filter(m=>hit(m,['q',v])).length)):[];
+    $('quick').hidden=!Q.length;$('quick').replaceChildren(...Q.map(([v])=>tagBtn('q',v,' line')));
+    const C=pick?CATS.filter(([k])=>tagsOf(k,L).size):[];if(C.length&&!C.some(c=>c[0]===cat))cat=C[0][0];
+    $('cats').hidden=!C.length;$('cats').replaceChildren(...C.map(([k,t])=>{const b=el('button','',t);b.dataset.c=k;b.setAttribute('aria-pressed',k===cat);return b}));
+    if(pick)$('cloud').replaceChildren(...(C.length?cloud(L):[]));
+    else if(q){const w=[];for(const [k,t] of CATS.slice(0,3)){const a=[...tagsOf(k,L).keys()].filter(v=>key(v).includes(q)||yomi(v).includes(q)).sort(names);if(a.length){const d=el('div','kg');d.append(el('h3','',t),board(a,L,tagsOf(k,L),k));w.push(d)}}
+      $('cloud').replaceChildren(...w);L=L.filter(m=>key(m.title+' '+m.memo).includes(q));if(L.length)out.push(sec('題名・メモ',L.sort(byScore),ranks));else if(!w.length)none='該当なし'}
+    else{$('cloud').replaceChildren();out.push(sec('',L.sort(byScore),ranks));if(!L.length){out.length=0;none='該当なし'}}
+    if(pick&&!all.length)none='映画なし'}
+  $('list').replaceChildren(...out);$('msg').hidden=!none;$('msg').textContent=none;$('foot').hidden=F_;
+}
+const view=()=>tab+(tab==='find'?JSON.stringify(sel)+more+cat:'');
+function go(f){Y[view()]=scrollY;f();draw();scrollTo(0,Y[view()]||0)}
+const pickTag=(k,v)=>go(()=>{if(tab!=='find')sel=[];tab='find';if(!sel.some(t=>t[0]===k&&t[1]===v))sel=[...sel,[k,v]];more=false;shut=null;$('q').value='';delete Y[view()]});
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+  if(t===tab){go(()=>{if(t==='find'){sel=[];more=false;$('q').value='';shut=null}});if(t==='rank')scrollTo({top:0,behavior:'smooth'})}else go(()=>{tab=t;shut=null})};
+$('find').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.off)go(()=>{sel=sel.filter(t=>!(t[0]===d.k&&t[1]===d.v));if(!sel.length)more=false;shut=null});
+  else if(d.more)go(()=>{more=!more});
+  else if(d.c){const y=Math.min(scrollY,$('cats').offsetTop);cat=d.c;draw();scrollTo(0,y)}
+  else if(d.o){const y=Math.min(scrollY,$('cats').offsetTop);ord=d.o;LS.set('mv.ord',ord);draw();scrollTo(0,y)}
+  else if(d.j)$('k-'+d.j)?.scrollIntoView();
+  else if(d.k)pickTag(d.k,d.v)};
+let qt=0;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(draw,90)};
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('q').blur()};
+$('qx').onclick=()=>{$('q').value='';draw();$('q').focus()};
+$('list').onclick=e=>{const li=e.target.closest('li'),b=e.target.closest('button'),m=li&&all.find(x=>x.id===li.dataset.id);if(!m||!b)return;
+  if(b.dataset.k)return pickTag(b.dataset.k,b.dataset.v);
+  if(b.dataset.x){open(m);if(b.dataset.x==='memo'){const t=$('memo');t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length)}return}
+  const was=shut,y0=li.getBoundingClientRect().top;shut=was===m.id?null:m.id;
+  const old=was&&$('list').querySelector('li.open');if(old){old.classList.remove('open');old.querySelector('.info')?.remove();old.firstChild.setAttribute('aria-expanded',false)}
+  if(shut){li.classList.add('open');li.append(info(m));li.firstChild.setAttribute('aria-expanded',true)}
+  scrollBy(0,li.getBoundingClientRect().top-y0);const o=li.getBoundingClientRect().bottom-(innerHeight-72);if(shut&&o>0)scrollBy({top:Math.min(o,li.getBoundingClientRect().top-40),behavior:'smooth'})};
+
+/* 1本の画面 */
+let cur=null,isNew=false,first=null,sync=null,made=false,ct=0,warned=false,comp=false;
+const D=$('dlg');
+const form=m=>({title:m?m.raw.title??'':'',score:m&&m.score!=null?fmt(m.score):'',memo:m?m.memo:'',director:m?m.director:'',cast0:m?.cast[0]??'',cast1:m?.cast[1]??'',cast2:m?.cast[2]??'',year:m?.year?String(m.year):'',watched:m?m.watched:'',genres:m?m.genres.join('、'):''});
+const vals=()=>Object.fromEntries(F.map(i=>[i,$(i).value]));
+const fill=v=>{F.forEach(i=>$(i).value=v[i]??'');grow()};
+const grow=()=>{for(const i of ['title','memo']){const e=$(i),y=D.scrollTop;e.style.height='auto';e.style.height=Math.max(i==='memo'?160:0,i==='memo'?Math.ceil(e.scrollHeight/32)*32:e.scrollHeight)+'px';D.scrollTop=y}};
+const bad=()=>{if(!D.open)return'';const v=vals();if(Number.isNaN(point(v.score)))return'点数 0〜100';const y=half(v.year);if(y&&!/^\d{4}$/.test(y))return'制作年 4桁';if(!v.title.trim()&&(!isNew||made||warned))return'題名なし';return''};
+function open(m,draft,opt={}){
+  cur=m?m.id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);isNew=!m;made=opt.made||false;warned=false;clearTimeout(ct);
+  sync=form(m);if(!m)sync.watched='';first=opt.first||{...sync};
+  $('del').hidden=!m;$('dirs').childElementCount||lists();
+  document.body.classList.add('lock');if(!D.open)D.showModal();
+  fill(draft||(m?sync:{...sync,title:opt.title||'',watched:today()}));D.scrollTop=0;side();
+  m||draft?$('close').focus({preventScroll:true}):$('title').focus({preventScroll:true});
+}
+function lists(){const L=(i,a)=>$(i).replaceChildren(...[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,'ja')).map(v=>{const o=el('option');o.value=v;return o}));L('dirs',all.map(m=>m.director));L('acts',all.flatMap(m=>m.cast))}
+function side(){
+  const v=vals(),t=key(v.title),dup=t&&all.find(m=>m.id!==cur&&key(m.title)===t),n=point(v.score);let P=[];
+  $('score').className=n==null||Number.isNaN(n)?'':tone(n).trim();
+  $('dup').hidden=!dup;$('dup').textContent=dup?'登録済み　'+dup.title+(dup.score==null?'':'　'+fmt(dup.score)):'';
+  if(n!=null&&!Number.isNaN(n)){const o=all.filter(m=>m.id!==cur&&m.score!=null).sort(byScore),up=o.filter(m=>m.score>n),dn=o.find(m=>m.score<n);
+    P=[(up.length+1)+'位',up.length?'↑ '+fmt(up.at(-1).score)+' '+up.at(-1).title:'',dn?'↓ '+fmt(dn.score)+' '+dn.title:'']}
+  $('pos').replaceChildren(...P.map(x=>el('span','',x)));
+  for(const i of ['director','cast0','cast1','cast2']){const k=key(v[i]),c=k?all.filter(m=>i==='director'?dirs(m).some(x=>key(x)===k):m.cast.some(x=>key(x)===k)).length:0,b=$('go-'+i);b.hidden=c<2;b.textContent=c+'本'}
+  {const G=v.genres?v.genres.split('、'):[];$('gset').replaceChildren(...[...new Set([...GENRES,...all.flatMap(m=>m.genres),...G])].map(x=>{const on=G.includes(x),b=el('button','tag'+(on?' on':''),x);b.type='button';b.setAttribute('aria-pressed',on);b.disabled=!on&&G.length>2;return b}))}
+  $('back').hidden=isNew||F.every(i=>v[i]===first[i]);show()}
+function commit(){
+  clearTimeout(ct);ct=0;if(!D.open)return;const v=vals(),p={},ch=i=>v[i]!==sync[i];
+  if(isNew&&!made&&!v.title.trim())return show();
+  if(ch('title')&&v.title.trim())p.title=v.title.trim().replace(/\s*\n\s*/g,' ');
+  const n=point(v.score);if(ch('score')&&!Number.isNaN(n))p.score=n;
+  if(ch('memo'))p.comment=v.memo.replace(/\s+$/,'');
+  if(ch('director'))p.director=v.director.trim();
+  if(['cast0','cast1','cast2'].some(ch))p.cast=[v.cast0,v.cast1,v.cast2].map(s=>s.trim()).filter(Boolean);
+  const y=half(v.year);if(ch('year')&&(!y||/^\d{4}$/.test(y)))p.year=y?+y:null;
+  if(ch('genres'))p.genres=v.genres?v.genres.split('、').slice(0,3):[];
+  if(ch('watched'))p.watched=v.watched||'';
+  if(!Object.keys(p).length)return show();
+  for(const i of F)if(!(i==='title'&&!v.title.trim())&&!(i==='score'&&Number.isNaN(n))&&!(i==='year'&&y&&!/^\d{4}$/.test(y)))sync[i]=v[i];
+  dirty=true;
+  if(isNew&&!made){made=true;$('del').hidden=false;fresh=cur;put(cur,'set',{title:'',score:null,director:'',cast:[],year:null,watched:'',genres:[],comment:'',parts:{},added:Date.now(),...p})}
+  else put(cur,'update',p);
+}
+const later=()=>{clearTimeout(ct);if(!comp)ct=setTimeout(commit,700)};
+$('f').addEventListener('compositionstart',()=>{comp=true;clearTimeout(ct)});
+$('f').addEventListener('compositionend',()=>{comp=false;side();later()});
+$('f').oninput=e=>{if(e.target.id==='title'||e.target.id==='memo')grow();if(!comp)side();later()};
+$('f').onchange=()=>{side();commit()};
+$('f').onsubmit=e=>e.preventDefault();
+$('title').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('title').blur()}};
+$('score').onfocus=()=>setTimeout(()=>$('score').select(),0);
+$('score').onblur=()=>{const n=point($('score').value);if(n!=null&&!Number.isNaN(n)&&$('score').value!==fmt(n)){$('score').value=fmt(n);commit()}};
+$('score').onkeydown=e=>{if(e.key==='Enter')$('score').blur()};
+const step=d=>{const n=point($('score').value);$('score').value=n==null||Number.isNaN(n)?'85':fmt(Math.min(100,Math.max(0,r1(n+d))));side();later()};
+{let h=0,k=0,held=false;const stop=()=>{clearTimeout(h);clearInterval(k)};
+ $('pts').addEventListener('pointerdown',e=>{const d=+e.target.dataset?.d;held=false;if(!d||e.button)return;stop();h=setTimeout(()=>{held=true;step(d);k=setInterval(()=>step(d),90)},420)});
+ for(const t of ['pointerup','pointercancel','pointerleave'])$('pts').addEventListener(t,stop);
+ $('pts').addEventListener('contextmenu',e=>{if(e.target.dataset.d)e.preventDefault()});
+ addEventListener('pointerup',stop);addEventListener('blur',stop);
+ $('pts').onclick=e=>{const d=+e.target.dataset?.d;if(d&&!held)step(d);held=false}}
+{const vv=window.visualViewport;const fit=()=>{const k=vv?innerHeight-vv.height-vv.offsetTop:0,on=D.open&&k>120&&innerWidth<680;D.style.marginBottom=on?k+'px':'';D.style.height=on?vv.height-8+'px':'';if(on&&D.contains(document.activeElement))document.activeElement.scrollIntoView({block:'nearest'})};vv?.addEventListener('resize',fit);D.addEventListener('close',()=>{D.style.marginBottom=D.style.height=''})}
+$('chips').append(...CHIPS.map(c=>{const b=el('button','',c);b.type='button';return b}));
+$('chips').onpointerdown=e=>{if(e.target.matches('button')&&document.activeElement===$('memo'))e.preventDefault()};
+$('chips').onclick=e=>{if(!e.target.matches('button'))return;const t=$('memo'),a=t.value.replace(/\s+$/,'');t.value=(a?a+'\n':'')+e.target.textContent+'：';grow();t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);side();later()};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const v=$(b.dataset.go).value.trim();close();if(D.open)return;sel=[];tab='find';pickTag(b.dataset.go==='director'?'dir':'act',v)});
+$('gset').onclick=e=>{const x=e.target.closest('button')?.textContent;if(!x)return;const G=$('genres').value?$('genres').value.split('、'):[];$('genres').value=(G.includes(x)?G.filter(y=>y!==x):[...G,x].slice(0,3)).join('、');const y=D.scrollTop;side();commit();D.scrollTop=y};
+$('today').onclick=()=>{$('watched').value=today();side();commit()};
+$('back').onclick=()=>{fill(first);side();commit()};
+function close(){
+  if(!D.open)return;$('dlg').contains(document.activeElement)&&document.activeElement.blur();const v=vals();
+  if(isNew&&!made&&!v.title.trim()&&(v.score||v.memo.trim())&&!warned){warned=true;show();$('title').focus();return}
+  commit();D.close()}
+D.addEventListener('close',()=>{document.body.classList.remove('lock');clearTimeout(ct);const add=isNew&&made?cur:null;
+  if(add){const m=all.find(x=>x.id===add);$('q').value='';more=false;sel=m?.score==null?[['q','todo']]:[];tab=m?.score==null?'find':'rank';shut=null}
+  cur=null;isNew=made=false;$('dirs').replaceChildren();if(dirty)draw();
+  if(add)document.querySelector('#list li[data-id="'+add+'"]')?.scrollIntoView({block:'center'});fresh=null});
+D.addEventListener('cancel',e=>{e.preventDefault();close()});
+D.addEventListener('click',e=>{if(e.target===D){const r=D.getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right||e.clientY>r.bottom)close()}});
+$('close').onclick=close;$('add').onclick=()=>open(null,null,{title:$('q').value.trim()&&tab==='find'&&$('msg').hidden===false?$('q').value.trim():''});
+$('del').onclick=()=>{const m=all.find(x=>x.id===cur);clearTimeout(ct);made=false;isNew=false;if(m){dirty=true;put(m.id,'delete');toast('削除：'+m.title,m)}D.close()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)commit();});
+addEventListener('pagehide',commit);
+
+/* その他 */
+let tid=0,gone=null;
+function toast(t,m){gone=m||null;$('tt').textContent=t;$('undo').hidden=!m;$('toast').hidden=false;clearTimeout(tid);tid=setTimeout(()=>$('toast').hidden=true,m?9000:2400)}
+$('undo').onclick=()=>{if(!gone)return;put(gone.id,'set',JSON.parse(JSON.stringify(gone.raw)));draw();toast('復元済み')};
+document.addEventListener('keydown',e=>{  if(D.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='/'){e.preventDefault();if(tab!=='find')go(()=>{tab='find'});$('q').focus()}if(e.key==='n'){e.preventDefault();open(null)}});
+$('copy').onclick=async()=>{const c=s=>str(s).replace(/[\t\r\n]+/g,' ');
+  const t=[['題名','点数','監督','主演1','主演2','主演3','制作年','ジャンル','鑑賞日','メモ'],...[...all].sort(byScore).map(m=>[m.title,m.score??'',m.director,m.cast[0]??'',m.cast[1]??'',m.cast[2]??'',m.year??'',m.genres.join('、'),m.watched,m.memo])].map(r=>r.map(c).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(t);toast('コピー済み')}catch(x){toast('コピー不可')}};
+
+function imports(t){
+  t=t.trim();if(t[0]==='{'){let d;try{d=JSON.parse(t)}catch(e){return-1}if(!d||!d.films)return-1;adopt(d);return Object.keys(d.films).length}
+  const R=t.split(/\r?\n/).map(l=>l.split('\t')),H=R.shift().map(x=>x.trim()),ix=n=>H.indexOf(n);if(ix('題名')<0||ix('点数')<0)return-1;
+  const g=(c,n)=>ix(n)<0?'':(c[ix(n)]||'').trim();let n=0;const now=Date.now();
+  R.forEach((c,i)=>{const title=g(c,'題名');if(!title)return;const s=point(g(c,'点数')),y=half(g(c,'制作年')),o=[...base].find(([,x])=>key(x.title)===key(title)),id=o?o[0]:'p'+now.toString(36)+i.toString(36);
+    base.set(id,{added:o?o[1].added:i+1,...(o?o[1]:{}),title,score:Number.isNaN(s)?null:s,director:g(c,'監督'),cast:['主演1','主演2','主演3'].map(k=>g(c,k)).filter(Boolean),year:/^\d{4}$/.test(y)?+y:null,genres:g(c,'ジャンル').split('、').filter(Boolean).slice(0,3),watched:g(c,'鑑賞日'),comment:g(c,'メモ'),u:now});n++});return n}
+$('load').onclick=()=>{$('ta').value='';$('imp').showModal();$('ta').focus()};$('noimp').onclick=()=>$('imp').close();
+$('doimp').onclick=()=>{const n=imports($('ta').value);if(n<1)return toast2('読み取り不可');$('imp').close();persist();rebuild();ready=true;draw();toast(n+'本 読み込み済み')};
+let want='';const route=()=>{want=location.hash.slice(1);land()};
+function land(){if(!want)return;if(want==='add'){want='';if(!D.open)open(null);return}
+  const m=all.find(x=>x.id===want);want='';if(!m||D.open)return;tab=m.score==null?'find':'rank';sel=m.score==null?[['q','todo']]:[];more=false;shut=m.id;draw();$('list').querySelector('li.open')?.scrollIntoView({block:'center'})}
+addEventListener('hashchange',route);
+const toast2=t=>{$('ta').value='';$('ta').placeholder=t};
+async function link(){
+  if(!base.size){const d=await idb('readonly',s=>s.get('d')).catch(()=>null);if(adopt(d)){LS.set('eiga',pack());rebuild();draw()}}
+  try{const r=await fetch('data.json',{cache:'no-cache'});if(r.ok&&adopt(await r.json())){persist();rebuild();D.open?dirty=true:draw()}}catch(e){}
+  land();navigator.storage?.persist?.().catch(()=>{});
+}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function start(d){
+  ord=['kana','avg','n'].includes(LS.get('mv.ord'))?LS.get('mv.ord'):'kana';if(d.q)$('q').value=d.q;const V=d.tab?d:{};if(V.tab==='find'){tab='find';sel=Array.isArray(V.sel)?V.sel.filter(t=>Array.isArray(t)&&(of[t[0]]||t[0]==='q'&&QUICK.some(x=>x[0]===t[1]))&&(t[0]!=='band'||BANDS[t[1]])):[]}if(CATS.some(c=>c[0]===V.cat))cat=V.cat;if(d.tab){more=!!d.more;shut=d.shut||null}
+  route();link();
+}
+adopt(LS.get('eiga',null));ready=true;rebuild();draw();start({});
+}
+</script>
+</body></html>
