@@ -3,6 +3,7 @@
 <title>映画ランキング</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'self' https://api.github.com;base-uri 'none';form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="映画"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#16171a" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="projector-180.png"><link rel="icon" href="projector-192.png">
@@ -92,10 +93,12 @@ li{border-bottom:1px solid var(--line)}
 <main class="w"><div id="find" hidden>
 <div id="qw"><input id="q" type="search" enterkeyhint="search" placeholder="題名・人名・メモ" aria-label="検索" autocomplete="off" autocorrect="off" spellcheck="false"><button id="qx" hidden>消去</button></div>
 <div class="tags" id="sel" hidden></div><div class="tags" id="quick"></div><div id="cats" role="group" aria-label="種類"></div><div id="cloud"></div></div>
-<div id="list"></div><p id="msg" role="status" hidden></p><div id="foot" hidden><button id="copy">書き出し</button><button id="load">読み込み</button></div></main>
+<div id="list"></div><p id="msg" role="status" hidden></p><div id="foot" hidden><button id="copy">書き出し</button><button id="load">読み込み</button><button id="csync">同期</button></div></main>
 <nav id="tabs" aria-label="画面"><div class="w"><button data-t="rank">ランキング</button><button data-t="find">検索</button><button id="add">追加</button></div></nav>
 <style>#imp{height:auto;max-height:90%;padding:18px}#imp textarea{height:180px;background:var(--field);border-radius:10px;padding:12px;font-size:16px;margin:12px 0}#imp div{display:flex;gap:8px;justify-content:flex-end}#imp button{min-height:48px;padding:0 20px;border-radius:12px;background:var(--field)}#imp #doimp{background:var(--ink);color:var(--bg);font-weight:600}</style>
 <dialog id="imp" aria-label="読み込み"><b>読み込み</b><textarea id="ta" placeholder="ここに貼り付け" aria-label="貼り付け欄"></textarea><div><button id="noimp">閉じる</button><button id="doimp">実行</button></div></dialog>
+<style>#keyd{height:auto;max-height:90%;padding:18px}#keyd p{margin:8px 0 0;font-size:15px;line-height:1.6;color:var(--sub)}#keyd input{width:100%;height:52px;background:var(--field);border-radius:10px;padding:0 12px;font-size:16px;margin:14px 0}#keyd div{display:flex;gap:8px;justify-content:flex-end}#keyd button,#keyd a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;background:var(--field);color:var(--ink);text-decoration:none;font-size:15px}#keyd #kok{background:var(--ink);color:var(--bg);font-weight:600}#keyd a{margin-right:auto}#keyd [hidden]{display:none}</style>
+<dialog id="keyd" aria-label="同期"><b>同期</b><p id="kst" role="status"></p><input id="kin" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="鍵を貼り付け" aria-label="鍵"><div><a id="knew" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=movie-app&target_name=matsuo1026-collab&expires_in=366&contents=write">鍵を作る</a><button id="koff" hidden>解除</button><button id="kno">閉じる</button><button id="kok">接続</button></div></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">元に戻す</button></div>
 <style>
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:620px;height:calc(100% - 28px);max-height:none;background:var(--bg);color:var(--ink);border-radius:16px 16px 0 0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -169,9 +172,15 @@ let ready=false,base=new Map(),gone_={},all=[];
 const idb=(m,f)=>new Promise((ok,no)=>{const q=indexedDB.open('eiga',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('s',m),x=f(t.objectStore('s'));t.oncomplete=()=>{ok(x&&x.result);q.result.close()};t.onerror=t.onabort=()=>no(t.error)}});
 const pack=()=>({v:1,films:Object.fromEntries(base),gone:gone_});
 function persist(){const d=pack(),a=LS.set('eiga',d);idb('readwrite',s=>s.put(d,'d')).catch(()=>{if(!a)toast('保存不可')})}
+const MF=['title','score','director','cast','year','watched','genres','comment','added','parts'];
+const ts=(x,k)=>x.f?.[k]??x.z??x.u??0,nil=v=>v==null||v===''||Array.isArray(v)&&!v.length||typeof v==='object'&&!Object.keys(v).length;
+const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+function mix(o,x){const r={},f={},z=Math.min(o.z??o.u??0,x.z??x.u??0);
+  for(const k of MF){const a=ts(o,k),b=ts(x,k),w=b>a?x:b<a?o:k==='score'?(x.a||!o.a?x:o):nil(x[k])?o:x;if(w[k]!==undefined)r[k]=w[k];if(k==='score'&&w.a)r.a=w.a;if(Math.max(a,b)>z)f[k]=Math.max(a,b)}
+  r.u=Math.max(o.u||0,x.u||0);if(z!==r.u)r.z=z;if(Object.keys(f).length)r.f=f;return r}
 function adopt(d){let ch=false;if(!d||typeof d.films!=='object'||!d.films)return ch;
   for(const id in d.gone||{})if((d.gone[id]||0)>(gone_[id]||0)){gone_[id]=d.gone[id];if(base.has(id)&&(base.get(id).u||0)<=d.gone[id]){base.delete(id);ch=true}}
-  for(const id in d.films){const x=d.films[id];if(!x||typeof x.title!=='string')continue;const u=x.u||0,o=base.get(id);if((gone_[id]||0)>=u&&gone_[id])continue;if(!o||u>(o.u||0)){base.set(id,x);ch=true}}return ch}
+  for(const id in d.films){const x=d.films[id];if(!x||typeof x.title!=='string')continue;const u=x.u||0,o=base.get(id);if((gone_[id]||0)>=u&&gone_[id])continue;if(!o){base.set(id,x);ch=true}else{const m=mix(o,x);if(canon(m)!==canon(o)){base.set(id,m);ch=true}}}return ch}
 function tidy(d){let n=0,ch=false;
   for(const o of Array.isArray(d.ops)?d.ops:[]){const t=[...base].filter(([,x])=>(x.u||0)<=o.at&&x.a!==o.id&&num(x.score)!=null);if(!t.length)continue;
     if(!LS.get('eiga.'+o.id,null))LS.set('eiga.'+o.id,pack());
@@ -179,11 +188,15 @@ function tidy(d){let n=0,ch=false;
   const I=new Map();for(const [k,...v] of Array.isArray(d.info)?d.info:[])k.split('|').forEach(x=>I.set(key(x),v));
   for(const [id,x] of base){const v=I.get(key(x.title));if(!v)continue;const p={};if(!x.director)p.director=v[0];if(!(x.cast||[]).length)p.cast=v[1];if(num(x.year)==null)p.year=v[2];if(!(x.genres||[]).length)p.genres=v[3];
     if(Object.keys(p).length){base.set(id,{...x,...p});ch=true}}
-  return{n,ch}}
+  if(Array.isArray(d.ops))LS.set('eiga.t',1);return{n,ch}}
 function rebuild(){
   all=[...base].map(([id,x])=>({id,title:str(x.title)||'題名なし',score:num(x.score),director:str(x.director),cast:Array.isArray(x.cast)?x.cast.map(str).filter(Boolean).slice(0,3):[],year:num(x.year),genres:Array.isArray(x.genres)?x.genres.map(str).filter(Boolean).slice(0,3):[],watched:/^\d{4}-\d\d-\d\d$/.test(x.watched)?x.watched:'',memo:str(x.comment),added:num(x.added)??0,raw:x}));
 }
-function put(id,op,data){const u=Date.now();if(op==='delete'){base.delete(id);gone_[id]=u}else{delete gone_[id];base.set(id,{...(op==='set'?{}:base.get(id)),...data,u})}persist();rebuild();show()}
+function put(id,op,data){const u=Date.now(),o=base.get(id);
+  if(op==='delete'){base.delete(id);gone_[id]=u}
+  else if(op==='set'||!o){const{f,z,...x}=data;delete gone_[id];base.set(id,{...x,u})}
+  else{const f={...o.f};let n=0;for(const k in data)if(JSON.stringify(data[k])!==JSON.stringify(o[k])){f[k]=u;n++}if(!n)return show();base.set(id,{...o,...data,f,z:o.z??o.u??0,u})}
+  persist();rebuild();show();soon()}
 const db=1;
 function show(){
   $('state').textContent=bad()||(isNew&&!made?'':'保存済み');$('state').classList.toggle('bad',!!bad());
@@ -381,17 +394,46 @@ function imports(t){
   const R=t.split(/\r?\n/).map(l=>l.split('\t')),H=R.shift().map(x=>x.trim()),ix=n=>H.indexOf(n);if(ix('題名')<0||ix('点数')<0)return-1;
   const g=(c,n)=>ix(n)<0?'':(c[ix(n)]||'').trim();let n=0;const now=Date.now();
   R.forEach((c,i)=>{const title=g(c,'題名');if(!title)return;const s=point(g(c,'点数')),y=half(g(c,'制作年')),o=[...base].find(([,x])=>key(x.title)===key(title)),id=o?o[0]:'p'+now.toString(36)+i.toString(36);
-    base.set(id,{added:o?o[1].added:i+1,...(o?o[1]:{}),title,score:Number.isNaN(s)?null:s,director:g(c,'監督'),cast:['主演1','主演2','主演3'].map(k=>g(c,k)).filter(Boolean),year:/^\d{4}$/.test(y)?+y:null,genres:g(c,'ジャンル').split('、').filter(Boolean).slice(0,3),watched:g(c,'鑑賞日'),comment:g(c,'メモ'),u:now});n++});return n}
+    base.set(id,{added:o?o[1].added:i+1,...(o?o[1]:{}),title,score:Number.isNaN(s)?null:s,director:g(c,'監督'),cast:['主演1','主演2','主演3'].map(k=>g(c,k)).filter(Boolean),year:/^\d{4}$/.test(y)?+y:null,genres:g(c,'ジャンル').split('、').filter(Boolean).slice(0,3),watched:g(c,'鑑賞日'),comment:g(c,'メモ'),u:now,z:now,f:undefined});n++});return n}
 $('load').onclick=()=>{$('ta').value='';$('imp').showModal();$('ta').focus()};$('noimp').onclick=()=>$('imp').close();
-$('doimp').onclick=()=>{const n=imports($('ta').value);if(n<1)return toast2('読み取り不可');$('imp').close();persist();rebuild();ready=true;draw();toast(n+'本 読み込み済み')};
+$('doimp').onclick=()=>{const n=imports($('ta').value);if(n<1)return toast2('読み取り不可');$('imp').close();persist();rebuild();ready=true;draw();toast(n+'本 読み込み済み');soon()};
 let want='';const route=()=>{want=location.hash.slice(1);land()};
 function land(){if(!want)return;if(want==='add'){want='';if(!D.open)open(null);return}
   const m=all.find(x=>x.id===want);want='';if(!m||D.open)return;tab=m.score==null?'find':'rank';sel=m.score==null?[['q','todo']]:[];more=false;shut=m.id;draw();$('list').querySelector('li.open')?.scrollIntoView({block:'center'})}
 addEventListener('hashchange',route);
 const toast2=t=>{$('ta').value='';$('ta').placeholder=t};
+/* 同期の通信 */
+const API='https://api.github.com/repos/matsuo1026-collab/movie/contents/data.json';
+let busy=false,again=false,st=0,last=0,err='';
+const K=()=>LS.get('eiga.k','');
+const mark=(t,e)=>{err=e||'';$('csync').textContent=t;$('csync').classList.toggle('bad',!!e);$('kst').textContent=err||(K()?last?'同期済み '+new Date(last).toTimeString().slice(0,5):'接続中':'このスマホの映画を自動で保存し、外で直した分も受け取ります。');$('kst').classList.toggle('bad',!!e);$('koff').hidden=!K();$('kin').hidden=$('knew').hidden=$('kok').hidden=!!K()&&!/鍵/.test(err)};
+const b64=t=>{const b=new TextEncoder().encode(t);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r)},un64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const call=(m,b)=>fetch(API+(m==='GET'?'?ref=data':''),{method:m,cache:'no-store',headers:{Authorization:'Bearer '+K(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},...(b?{body:JSON.stringify(b)}:{})});
+function soon(){if(!K())return;clearTimeout(st);st=setTimeout(pull,1500)}
+async function pull(force){
+  if(!K())return mark('同期');if(!LS.get('eiga.t',0))return force?mark('同期エラー','電波のある所で開き直してください'):0;if(busy){again=true;return}if(D.open&&!force)return void(again=true);
+  busy=true;again=false;clearTimeout(st);mark('同期中');
+  try{for(let i=0;;i++){
+    const r=await call('GET');if(r.status===401)throw'鍵が無効';if(!r.ok)throw'同期不可 '+r.status;
+    const j=await r.json(),t=JSON.parse(un64(j.content));if(D.open){again=true;mark('同期');break}
+    const was=new Map(base);if(adopt(t)){persist();rebuild();draw();const n=[...base].filter(([k,x])=>{const o=was.get(k);return!o||MF.some(f=>canon(o[f]??null)!==canon(x[f]??null))}).length+[...was.keys()].filter(k=>!base.has(k)).length;if(n)toast(n+'本 更新')}
+    const now=pack();if(!force&&canon(now)===canon({v:1,films:t.films,gone:t.gone||{}})){last=Date.now();mark('同期済み');break}
+    const w=await call('PUT',{message:'アプリから同期',branch:'data',sha:j.sha,content:b64(JSON.stringify(now))});
+    if(w.ok){last=Date.now();mark('同期済み');break}
+    if(w.status===401)throw'鍵が無効';if(w.status===403||w.status===404)throw'鍵の権限が足りません';if(i>3||![409,422].includes(w.status))throw'同期不可 '+w.status;
+    await new Promise(z=>setTimeout(z,400*(i+1)))}
+    return!err}
+  catch(e){mark('同期エラー',typeof e==='string'?e:'圏外');if(/鍵/.test(err))toast(err)}
+  finally{busy=false;if(again&&!D.open)soon()}}
+D.addEventListener('close',()=>{if(again||K())soon()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>15e3)pull()});addEventListener('online',()=>pull());
+$('csync').onclick=()=>{$('kin').value='';mark($('csync').textContent,err);$('keyd').showModal();if(K())pull()};
+$('kno').onclick=()=>$('keyd').close();$('koff').onclick=()=>{LS.set('eiga.k','');last=0;mark('同期');$('keyd').close();toast('同期を解除')};
+$('kok').onclick=async()=>{const k=$('kin').value.trim();$('kin').value='';if(!/^(github_pat_|ghp_)\w{20,}$/.test(k))return mark('同期','鍵の形が違います');const o=K();LS.set('eiga.k',k);if(await pull(true)){$('keyd').close();toast('同期を開始しました')}else if(/鍵/.test(err)){const m=err;LS.set('eiga.k',o);mark('同期',m)}};
 async function link(){
   if(!base.size){const d=await idb('readonly',s=>s.get('d')).catch(()=>null);if(adopt(d)){LS.set('eiga',pack());rebuild();draw()}}
   try{const r=await fetch('data.json',{cache:'no-cache'});if(r.ok){const j=await r.json(),t=tidy(j),c=adopt(j);if(c||t.ch){persist();rebuild();D.open?dirty=true:draw()}if(t.n)toast(t.n+'本 点数を調整済み')}}catch(e){}
+  pull();
   land();navigator.storage?.persist?.().catch(()=>{});
 }
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
