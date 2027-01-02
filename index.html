@@ -153,7 +153,7 @@ dialog{scroll-padding:64px 0 24px}
 {
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
-const BANDS=[[93,'最高峰　93以上'],[90,'傑作　90–92.9'],[86,'86–89.9'],[0,'86未満']];
+const BANDS=[[93,'最高峰　93以上'],[90,'傑作　90–92.9'],[85,'85–89.9'],[0,'85未満']];
 const GENRES=['アクション','SF','ドラマ','コメディ','サスペンス','犯罪','ミステリー','ホラー','恋愛','冒険','戦争','歴史','伝記','時代劇','ファンタジー','ヒーロー','怪獣','災害','青春','家族','音楽','スポーツ','スパイ','西部劇','アニメ'];
 const CHIPS=['演出','画','音楽','脚本','芝居','編集','美術'];
 const F=['title','score','memo','director','cast0','cast1','cast2','year','watched','genres'];
