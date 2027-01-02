@@ -172,6 +172,14 @@ function persist(){const d=pack(),a=LS.set('eiga',d);idb('readwrite',s=>s.put(d,
 function adopt(d){let ch=false;if(!d||typeof d.films!=='object'||!d.films)return ch;
   for(const id in d.gone||{})if((d.gone[id]||0)>(gone_[id]||0)){gone_[id]=d.gone[id];if(base.has(id)&&(base.get(id).u||0)<=d.gone[id]){base.delete(id);ch=true}}
   for(const id in d.films){const x=d.films[id];if(!x||typeof x.title!=='string')continue;const u=x.u||0,o=base.get(id);if((gone_[id]||0)>=u&&gone_[id])continue;if(!o||u>(o.u||0)){base.set(id,x);ch=true}}return ch}
+function tidy(d){let n=0,ch=false;
+  for(const o of Array.isArray(d.ops)?d.ops:[]){const t=[...base].filter(([,x])=>(x.u||0)<=o.at&&x.a!==o.id&&num(x.score)!=null);if(!t.length)continue;
+    if(!LS.get('eiga.'+o.id,null))LS.set('eiga.'+o.id,pack());
+    for(const [id,x] of t)base.set(id,{...x,score:Math.max(0,r1(x.score+(x.score>=o.hi?o.up:o.lo))),a:o.id});n+=t.length;ch=true}
+  const I=new Map();for(const [k,...v] of Array.isArray(d.info)?d.info:[])k.split('|').forEach(x=>I.set(key(x),v));
+  for(const [id,x] of base){const v=I.get(key(x.title));if(!v)continue;const p={};if(!x.director)p.director=v[0];if(!(x.cast||[]).length)p.cast=v[1];if(num(x.year)==null)p.year=v[2];if(!(x.genres||[]).length)p.genres=v[3];
+    if(Object.keys(p).length){base.set(id,{...x,...p});ch=true}}
+  return{n,ch}}
 function rebuild(){
   all=[...base].map(([id,x])=>({id,title:str(x.title)||'題名なし',score:num(x.score),director:str(x.director),cast:Array.isArray(x.cast)?x.cast.map(str).filter(Boolean).slice(0,3):[],year:num(x.year),genres:Array.isArray(x.genres)?x.genres.map(str).filter(Boolean).slice(0,3):[],watched:/^\d{4}-\d\d-\d\d$/.test(x.watched)?x.watched:'',memo:str(x.comment),added:num(x.added)??0,raw:x}));
 }
@@ -383,7 +391,7 @@ addEventListener('hashchange',route);
 const toast2=t=>{$('ta').value='';$('ta').placeholder=t};
 async function link(){
   if(!base.size){const d=await idb('readonly',s=>s.get('d')).catch(()=>null);if(adopt(d)){LS.set('eiga',pack());rebuild();draw()}}
-  try{const r=await fetch('data.json',{cache:'no-cache'});if(r.ok&&adopt(await r.json())){persist();rebuild();D.open?dirty=true:draw()}}catch(e){}
+  try{const r=await fetch('data.json',{cache:'no-cache'});if(r.ok){const j=await r.json(),t=tidy(j),c=adopt(j);if(c||t.ch){persist();rebuild();D.open?dirty=true:draw()}if(t.n)toast(t.n+'本 点数を調整済み')}}catch(e){}
   land();navigator.storage?.persist?.().catch(()=>{});
 }
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
