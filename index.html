@@ -407,6 +407,7 @@ addEventListener('hashchange',route);
 const toast2=t=>{$('ta').value='';$('ta').placeholder=t};
 /* 同期の通信 */
 const API='https://api.github.com/repos/matsuo1026-collab/movie/contents/data.json';
+const WHO={name:'movie-app',email:'app@movie.invalid'};
 let busy=false,again=false,st=0,last=0,err='';
 const K=()=>LS.get('eiga.k','');
 const mark=(t,e)=>{err=e||'';$('csync').textContent=t;$('csync').classList.toggle('bad',!!e);$('kst').textContent=err||(K()?last?'同期済み '+new Date(last).toTimeString().slice(0,5):'接続中':'このスマホの映画を自動で保存し、外で直した分も受け取ります。');$('kst').classList.toggle('bad',!!e);$('koff').hidden=!K();$('kin').hidden=$('knew').hidden=$('kok').hidden=!!K()&&!/鍵/.test(err)};
@@ -421,7 +422,7 @@ async function pull(force){
     const j=await r.json(),t=JSON.parse(un64(j.content));if(D.open){again=true;mark('同期');break}
     const was=new Map(base);if(adopt(t)){persist();rebuild();draw();const n=[...base].filter(([k,x])=>{const o=was.get(k);return!o||MF.some(f=>canon(o[f]??null)!==canon(x[f]??null))}).length+[...was.keys()].filter(k=>!base.has(k)).length;if(n)toast(n+'本 更新')}
     const now=pack();if(!force&&canon(now)===canon({v:1,films:t.films,gone:t.gone||{}})){last=Date.now();mark('同期済み');break}
-    const w=await call('PUT',{message:'アプリから同期',branch:'data',sha:j.sha,content:b64(JSON.stringify(now))});
+    const w=await call('PUT',{message:'アプリから同期',branch:'data',author:WHO,committer:WHO,sha:j.sha,content:b64(JSON.stringify(now))});
     if(w.ok){last=Date.now();mark('同期済み');break}
     if(w.status===401)throw'鍵が無効';if(w.status===403||w.status===404)throw'鍵の権限が足りません';if(i>3||![409,422].includes(w.status))throw'同期不可 '+w.status;
     await new Promise(z=>setTimeout(z,400*(i+1)))}

@@ -1,5 +1,5 @@
 // アプリから開いた時(./?a)は手元の写しをすぐ出し、新しい版は裏で取っておく。ブラウザーで開いた時は新しい版を優先する
-const C='eiga-7',P='./';
+const C='eiga-8',P='./';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.add(new Request(P,{cache:'reload'}))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const old=(await caches.keys()).filter(x=>x.startsWith('eiga-')&&x!==C);
